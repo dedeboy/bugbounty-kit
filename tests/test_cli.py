@@ -38,7 +38,9 @@ class TestCLI(unittest.TestCase):
         self.assertIn("OUT OF SCOPE", out)
 
     def test_recon_dry_run(self):
-        rc, out = run_cli(["recon", "example.com", "--dry-run", "--stages", "subs,http", "--out", str(Path(self.tmp.name) / "run")])
+        fake = lambda name: f"/usr/bin/{name}" if name in {"subfinder", "httpx"} else None  # noqa: E731
+        with mock.patch("bbkit.util.which_tool", side_effect=fake):
+            rc, out = run_cli(["recon", "example.com", "--dry-run", "--stages", "subs,http", "--out", str(Path(self.tmp.name) / "run")])
         self.assertEqual(rc, 0)
         self.assertIn("dry-run", out)
         self.assertIn("$ ", out)

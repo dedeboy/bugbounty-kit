@@ -117,9 +117,11 @@ class TestWebUI(unittest.TestCase):
 
     def test_recon_dry_run_job(self):
         out = Path(self.tmp.name) / "recon-out"
-        status, res = self.client.post("/api/recon", {"target": "example.com", "stages": "subs,http", "dry_run": True, "out": str(out)})
-        self.assertEqual(status, 200)
-        job, lines = self.client.wait_job()
+        fake = lambda name: f"/usr/bin/{name}" if name in {"subfinder", "httpx"} else None  # noqa: E731
+        with mock.patch("bbkit.util.which_tool", side_effect=fake):
+            status, res = self.client.post("/api/recon", {"target": "example.com", "stages": "subs,http", "dry_run": True, "out": str(out)})
+            self.assertEqual(status, 200)
+            job, lines = self.client.wait_job()
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["result"]["rc"], 0)
         self.assertTrue(any(line.startswith("$ ") for line in lines))

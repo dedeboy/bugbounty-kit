@@ -1,0 +1,17 @@
+# bbkit output and caches
+bbkit-runs/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+
+# packaging artifacts
+apk-out/
+android/bbkit/
+android/bin/
+android/.buildozer/
+dist-assets/
+out/

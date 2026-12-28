@@ -1,0 +1,25 @@
+[app]
+title = bbkit
+icon.filename = %(source.dir)s/data/icon.png
+android.presplash_color = #0b0f14
+package.name = bbkit
+package.domain = org.bbkit
+source.dir = .
+source.include_exts = py,png,jpg,kv,txt,json,md,html
+source.exclude_dirs = tests,bin,.buildozer,__pycache__
+version = 0.3.0
+requirements = python3,kivy,pyjnius
+orientation = portrait
+fullscreen = 0
+android.permissions = INTERNET
+android.archs = arm64-v8a
+android.allow_backup = False
+android.release_artifact = apk
+android.api = 28
+android.minapi = 24
+android.ndk = 25b
+android.build_tools_version = 34.0.0
+android.accept_sdk_license = True
+p4a.branch = v2024.01.21
+log_level = 2
+warn_on_root = True

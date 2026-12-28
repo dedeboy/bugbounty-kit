@@ -37,7 +37,7 @@ jobs:
           mkdir -p dist-assets
           cp dist/bbkit.exe dist/bb.exe dist-assets/
           cp README.md dist-assets/README.md
-          (cd dist-assets && zip -r ../bbkit-windows-portable.zip .)
+          python -c "import shutil; shutil.make_archive('bbkit-windows-portable', 'zip', 'dist-assets')"
       - uses: actions/upload-artifact@v4
         with:
           name: bbkit-windows

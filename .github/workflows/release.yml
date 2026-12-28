@@ -172,7 +172,7 @@ jobs:
           - **bbkit.exe / bbkit-windows-portable.zip** (Windows GUI app + bb.exe CLI)
           - **bbkit-macos-x86_64.tar.gz** (macOS app + CLI, unsigned — right-click Open)
           - **bbkit-linux-x86_64.tar.gz** (Linux GUI app + CLI)
-          - **bbkit-android-arm64-debug.apk** (standalone Android app: web console, downloads tools + local llama.cpp runtime + Qwen2.5-Coder GGUF on first run)
+          - **bbkit-android-arm64-debug.apk** (standalone Android app with native graphical mobile UI: Dashboard, Recon, AI & Models, Console; downloads tools + local llama.cpp runtime + Qwen2.5-Coder GGUF on first run)
           - **bbkit-portable-source.zip** (run anywhere with Python 3; includes iOS/iSH scripts)
 
           Open the app and use the AI & Models tab to download the local model. Scope guard + authorized testing only."

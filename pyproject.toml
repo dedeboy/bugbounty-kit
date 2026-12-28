@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bbkit"
-version = "0.3.0"
+version = "0.4.0"
 description = "Cross-platform bug bounty recon toolkit with a local AI analyst brain"
 requires-python = ">=3.9"
 license = { text = "MIT" }

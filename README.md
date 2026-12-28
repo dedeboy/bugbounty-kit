@@ -21,14 +21,16 @@ Every release at **https://github.com/dedeboy/bugbounty-kit/releases** is built 
 
 | Asset | Platform | What it is |
 |---|---|---|
-| `bbkit.exe` + `bb.exe` + `bbkit-windows-portable.zip` | Windows x64 | GUI app (opens the web console) + CLI |
+| `bbkit.exe` + `bb.exe` + `bbkit-windows-portable.zip` | Windows x64 | Graphical mobile-style console app + CLI |
 | `bbkit-macos-x86_64.tar.gz` | macOS (Intel + Apple Silicon via Rosetta) | `bbkit.app` + `bb` CLI (unsigned — right-click → Open) |
 | `bbkit-linux-x86_64.tar.gz` | Linux x64 | `bbkit` GUI launcher + `bb` CLI |
-| `bbkit-android-arm64-debug.apk` | Android arm64 | standalone app: Kivy host → local web console; downloads tools + llama.cpp + model on first run |
+| `bbkit-android-arm64-debug.apk` | Android arm64 | standalone app with native graphical mobile UI (Kivy): Dashboard, Recon, AI & Models, Console; downloads tools + llama.cpp + model on first run |
 | `bbkit-portable-source.zip` | any | Python sources + scripts (iOS/iSH, installers) |
 
-**How the standalone app works:** open it → it starts a local web console (`127.0.0.1`) and opens
-the browser (Android: system browser; desktop: default browser). From the UI:
+**How the standalone app works:** on Android the APK opens a native graphical mobile UI
+(rounded cards, bottom navigation, vector icons, live log drawer) that talks to the embedded
+bbkit toolkit directly — no browser required. On desktop, `bbkit` serves the same mobile-first
+graphical console at `127.0.0.1` and opens your default browser. From the UI:
 
 1. **Dashboard** → set your scope, `Install all tools` (Go release binaries / pip / system packages).
 2. **AI & Models** → `Download llama.cpp runtime` → pick a model (Qwen2.5-Coder 1.5B/3B/7B GGUF,
@@ -256,7 +258,7 @@ python3 -m bbkit doctor --json
 ```
 
 Layout: `bbkit/{cli,platform,catalog,installer,runner,scope,recon,report,brain,ai,doctor,models,webui,util}.py`,
-`android/` + `ios/` (Kivy host app), `app_entry.py` (PyInstaller/standalone entry),
+`android/` + `ios/` (Kivy graphical mobile app), `app_entry.py` (PyInstaller/standalone entry),
 `scripts/` (installers, APK build, iSH setup, icon). `.github/workflows/release.yml` builds
 the Windows `.exe`, macOS/Linux binaries and the Android APK and attaches them to the release.
 The test suite (55 tests) includes a fake OpenAI-compatible server, a fake tool shim and a

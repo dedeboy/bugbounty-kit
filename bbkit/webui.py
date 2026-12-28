@@ -530,170 +530,234 @@ def _open_later(url: str) -> None:
 
 HTML = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bbkit — local bug bounty console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<title>bbkit — bug bounty mobile console</title>
 <style>
-:root{--bg:#0b0f14;--panel:#121821;--panel2:#18212d;--line:#243141;--txt:#e6edf5;--mut:#8b9bb0;--acc:#4fd1c5;--ok:#57d38c;--warn:#f2c94c;--bad:#ff6b6b}
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:#0e141c}
-.brand{font-weight:700;font-size:18px;letter-spacing:.3px}
-.brand .ver{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
-.pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--mut)}
-.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
-nav{display:flex;gap:4px;padding:10px 18px 0;flex-wrap:wrap}
-nav button{background:transparent;border:1px solid transparent;border-bottom:none;color:var(--mut);padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px}
-nav button.active{background:var(--panel);border-color:var(--line);color:var(--txt)}
-main{padding:16px 18px 8px}
-.tab{display:none}.tab.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
-label{font-size:12px;color:var(--mut)}
-input[type=text],input[type=number],textarea,select{background:#0d131b;border:1px solid var(--line);border-radius:7px;color:var(--txt);padding:8px 10px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;width:100%}
-textarea{min-height:120px;resize:vertical}
-input[type=text]:focus,textarea:focus{outline:1px solid var(--acc);border-color:var(--acc)}
-button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:8px 13px;cursor:pointer;font-size:13px}
-button.btn:hover{border-color:var(--acc);color:var(--acc)}
-button.btn.primary{background:#134e4a;border-color:#1f8a82;color:#c7fff8}
-button.btn.danger{border-color:#7a2b2b;color:#ffb3b3}
-button.btn:disabled{opacity:.45;cursor:not-allowed}
-.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--txt)}
-.chk input{width:auto}
-.model{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.model:last-child{border-bottom:none}
-.model .name{font-weight:600}
-.model .meta{color:var(--mut);font-size:12px}
-.tag{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
-.tag.ok{color:var(--ok);border-color:#27593c}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-pre.feedback{background:#0d131b;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;max-height:340px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace}
-footer.logbar{position:sticky;bottom:0;background:#0d131b;border-top:1px solid var(--line);padding:8px 18px 10px}
-.loghead{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+:root{--bg:#070b10;--surface:#101720;--surface2:#17212e;--line:#243244;--txt:#eaf2fb;--mut:#8a9bb0;--acc:#2dd4bf;--sky:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--purple:#a78bfa;--orange:#fb923c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:
+  radial-gradient(900px 420px at 8% -10%,rgba(45,212,191,.16),transparent 60%),
+  radial-gradient(700px 380px at 100% 0%,rgba(56,189,248,.12),transparent 60%),var(--bg);min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:12px 14px 104px}
+header.top{background:linear-gradient(160deg,rgba(23,33,46,.95),rgba(13,20,29,.95));border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative;overflow:hidden}
+header.top:after{content:"";position:absolute;inset:0;background:radial-gradient(320px 120px at 88% -20%,rgba(45,212,191,.28),transparent 70%);pointer-events:none}
+.brandrow{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#123c3a,#0c2a31);border:1px solid rgba(45,212,191,.45);box-shadow:0 6px 18px rgba(45,212,191,.18)}
+.logo svg{width:28px;height:28px}
+.brand{font-weight:800;font-size:21px;letter-spacing:.3px;line-height:1.1}
+.brand .ver{color:var(--mut);font-weight:500;font-size:11px;margin-left:7px;background:var(--surface2);border:1px solid var(--line);padding:2px 7px;border-radius:999px;vertical-align:middle}
+.sub{color:var(--mut);font-size:12px;margin-top:3px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11px;color:var(--mut);font-weight:600}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.pill.ok:before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.bad{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.pill.bad:before{background:var(--bad)}
+main{margin-top:12px}
+.tab{display:none}.tab.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(180deg,rgba(23,33,46,.72),rgba(16,23,32,.92));border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.card h3{margin:0 0 11px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.card h3 svg{width:16px;height:16px;color:var(--acc)}
+.hero{background:linear-gradient(140deg,rgba(20,78,72,.55),rgba(16,23,32,.95) 62%);border-color:rgba(45,212,191,.35)}
+.hero .big{font-size:17px;font-weight:800;letter-spacing:.2px}
+.hero .desc{color:var(--mut);font-size:12px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.stat{background:rgba(7,11,16,.55);border:1px solid var(--line);border-radius:15px;padding:10px 11px;min-width:0}
+.stat .ico{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;margin-bottom:5px;background:rgba(56,189,248,.12);color:var(--sky)}
+.stat.t2 .ico{background:rgba(52,211,153,.12);color:var(--ok)}
+.stat.t3 .ico{background:rgba(167,139,250,.12);color:var(--purple)}
+.stat .val{font-size:18px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .cap{font-size:9.5px;letter-spacing:.8px;color:var(--mut);font-weight:700;margin-top:3px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:9px 0}
+.row.tight{margin:6px 0}
+label{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.2px;display:block;margin:8px 0 5px}
+input[type=text],input[type=number],textarea,select{background:#0a1017;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 12px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;width:100%;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:112px;resize:vertical;line-height:1.55}
+input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(45,212,191,.14)}
+button.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--surface2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:12.5px;font-weight:700;min-height:40px;transition:transform .08s,border-color .15s,background .15s}
+button.btn:active{transform:scale(.97)}
+button.btn:hover{border-color:rgba(45,212,191,.6);color:var(--acc)}
+button.btn.primary{background:linear-gradient(135deg,#0d9488,#0f766e);border-color:#2dd4bf;color:#eafffb;box-shadow:0 6px 18px rgba(13,148,136,.28)}
+button.btn.primary:hover{color:#fff}
+button.btn.accent{background:linear-gradient(135deg,#0c4a6e,#075985);border-color:rgba(56,189,248,.65);color:#e0f4ff}
+button.btn.danger{border-color:rgba(248,113,113,.45);color:#fecaca;background:rgba(127,29,29,.28)}
+button.btn.ghost{background:rgba(23,33,46,.5);color:var(--mut)}
+button.btn.sm{padding:7px 11px;min-height:34px;font-size:11.5px;border-radius:10px}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;cursor:pointer;margin:0}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip span{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--mut);font-size:11.5px;font-weight:700;transition:all .15s;user-select:none}
+.chip input:checked + span{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.7);color:#9ff5e9}
+.chip input:focus-visible + span{outline:2px solid var(--acc);outline-offset:2px}
+.model{display:flex;gap:11px;justify-content:space-between;align-items:center;padding:11px;border:1px solid var(--line);border-radius:14px;background:rgba(23,33,46,.55);margin-top:9px}
+.model .name{font-weight:800;font-size:12.5px}
+.model .meta{color:var(--mut);font-size:11px;margin-top:3px;line-height:1.4}
+.model-left{display:flex;gap:10px;align-items:center;min-width:0}
+.model-ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+.model-ico svg{width:18px;height:18px}
+.tag{font-size:9.5px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);display:inline-block}
+.tag.ok{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all}
+pre.feedback{background:#0a1017;border:1px solid var(--line);border-radius:13px;padding:13px;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe0f0;margin:0}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:7px 10px;font-size:12px}
+.kv div:nth-child(odd){color:var(--mut);font-weight:600}
+.muted{color:var(--mut);font-size:11.5px;line-height:1.45}
+.status-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:0 0 8px}
+.dot.on{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+.dot.off{background:var(--mut)}
+.hr{height:1px;background:var(--line);margin:11px 0}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-size:12px}
+footer.logbar{position:fixed;left:0;right:0;bottom:66px;z-index:20;display:none;background:rgba(7,11,16,.94);border-top:1px solid var(--line);padding:8px 14px 9px;backdrop-filter:blur(12px)}
+footer.logbar.show{display:block}
+.loghead{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:4px;max-width:760px;margin-left:auto;margin-right:auto}
 #job-status.running{color:var(--warn)} #job-status.done{color:var(--ok)} #job-status.failed{color:var(--bad)}
-pre#log{margin:0;max-height:200px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#c9d6e5}
-.muted{color:var(--mut);font-size:12px}
-ul.clean{margin:6px 0 0;padding-left:18px;font-size:13px}
-.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:13px}
-.kv div:nth-child(odd){color:var(--mut)}
+pre#log{margin:0;max-height:150px;overflow:auto;font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#c9d6e5;max-width:760px;margin-left:auto;margin-right:auto}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:rgba(9,14,20,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom .nav-inner{display:flex;width:100%;max-width:760px;gap:4px}
+nav.bottom button{flex:1;appearance:none;background:transparent;border:none;border-radius:14px;color:var(--mut);padding:7px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;transition:background .15s,color .15s}
+nav.bottom button svg{width:22px;height:22px}
+nav.bottom button.active{background:rgba(45,212,191,.12);color:var(--acc)}
+.tip{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);border-radius:12px;padding:9px 11px;color:#b9e2fa;font-size:11.5px;line-height:1.45}
+.symbol{font-family:ui-monospace,monospace;color:var(--acc)}
 </style></head>
 <body>
-<header>
-  <div class="brand">bbkit<span class="ver" id="ver"></span></div>
+<div class="app">
+<header class="top">
+  <div class="brandrow">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 19.5 5v6.2c0 4.6-3 8.4-7.5 10.2C7.5 19.6 4.5 15.8 4.5 11.2V5L12 2.6Z"/><circle cx="12" cy="11.2" r="2.2" fill="#2dd4bf" stroke="none"/><path d="M12 11.2 15.6 8"/></svg>
+    </div>
+    <div>
+      <div class="brand">bbkit<span class="ver" id="ver"></span></div>
+      <div class="sub">bug bounty recon · local AI analyst</div>
+    </div>
+  </div>
   <div class="pills">
     <span class="pill" id="pill-platform">…</span>
     <span class="pill" id="pill-tools">…</span>
     <span class="pill" id="pill-ai">…</span>
   </div>
 </header>
-<nav id="tabs">
-  <button data-tab="dash" class="active">Dashboard</button>
-  <button data-tab="recon">Recon</button>
-  <button data-tab="ai">AI &amp; Models</button>
-  <button data-tab="console">Console</button>
-</nav>
+
 <main>
   <section id="tab-dash" class="tab active">
-    <div class="grid">
+    <div class="card hero">
+      <div class="big">Recon → AI triage → findings</div>
+      <div class="desc">Scope-guarded pipeline with a local analyst brain. Authorized targets only.</div>
+      <div class="stats">
+        <div class="stat t1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-2.2 2.5-2.5Z"/></svg></div><div class="val" id="stat-tools">0/0</div><div class="cap">TOOLS</div></div>
+        <div class="stat t2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 3.5h5v3h-5zM9.5 17.5h5v3h-5zM3.5 9.5h3v5h-3zM17.5 9.5h3v5h-3z"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg></div><div class="val" id="stat-ai">off</div><div class="cap">AI ENGINE</div></div>
+        <div class="stat t3"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></div><div class="val" id="stat-scope">0</div><div class="cap">SCOPE</div></div>
+      </div>
+      <div class="row" style="margin-top:13px">
+        <button class="btn primary" onclick="startHunt()">Hunt now</button>
+        <button class="btn accent" onclick="analyzeLast()" id="btn-dash-ai">Analyze last run</button>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:12px">
       <div class="card">
-        <h3>Environment</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9l3 3-3 3M13 15h4"/></svg>Environment</h3>
         <div class="kv" id="dash-env"></div>
         <div class="row" style="margin-top:12px">
-          <button class="btn" onclick="runJob('/api/job/doctor',{},'doctor')">Run doctor</button>
-          <button class="btn" onclick="runJob('/api/install',{all:true},'install all tools')">Install all tools</button>
-          <button class="btn" onclick="runJob('/api/install',{all:true,dry_run:true},'install dry-run')">Dry-run install</button>
+          <button class="btn sm" onclick="runJob('/api/job/doctor',{},'doctor')">Run doctor</button>
+          <button class="btn primary sm" onclick="runJob('/api/install',{all:true},'install all tools')">Install tools</button>
+          <button class="btn ghost sm" onclick="runJob('/api/install',{all:true,dry_run:true},'install dry-run')">Dry run</button>
         </div>
       </div>
       <div class="card">
-        <h3>Scope</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Authorized scope</h3>
         <div class="muted" id="scope-path"></div>
+        <label for="scope-text">One target per line (wildcards, apex, IPs)</label>
         <textarea id="scope-text" spellcheck="false" placeholder="*.example.com&#10;example.com"></textarea>
         <div class="row">
-          <button class="btn primary" onclick="saveScope()">Save scope</button>
+          <button class="btn primary sm" onclick="saveScope()">Save scope</button>
           <span class="muted" id="scope-info"></span>
         </div>
       </div>
       <div class="card">
-        <h3>Quick actions</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.6 19.5 5v6.2c0 4.6-3 8.4-7.5 10.2C7.5 19.6 4.5 15.8 4.5 11.2V5L12 2.6Z"/></svg>Quick actions</h3>
         <div class="row">
-          <button class="btn primary" onclick="startHunt()">Hunt (recon + AI)</button>
-          <button class="btn" onclick="runJob('/api/ai',{run_dir:lastRun,offline:true},'offline AI analysis')" id="btn-dash-ai">Analyze last run</button>
+          <button class="btn primary sm" onclick="startHunt()">Hunt (recon + AI)</button>
+          <button class="btn sm" onclick="showFeedback(lastRun)">View feedback</button>
+          <button class="btn ghost sm" onclick="showSummary(lastRun)">View summary</button>
         </div>
-        <div class="muted">Last run: <span class="mono" id="last-run">none</span></div>
-        <div class="muted" style="margin-top:6px">Tip: define scope before hunting. The AI analyst only touches in-scope hosts.</div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn" onclick="showFeedback(lastRun)">View feedback</button>
-          <button class="btn" onclick="showSummary(lastRun)">View summary</button>
-        </div>
+        <div class="row tight"><span class="muted">Last run</span><span class="mono" id="last-run">none</span></div>
+        <div class="tip">Define scope before hunting. The AI analyst only touches in-scope hosts.</div>
+        <pre class="feedback" id="dash-feedback" style="display:none"></pre>
       </div>
     </div>
   </section>
 
   <section id="tab-recon" class="tab">
-    <div class="grid">
+    <div class="grid two">
       <div class="card">
-        <h3>Target</h3>
-        <label>Domain or IP (must be in scope)</label>
-        <input type="text" id="target" placeholder="example.com" spellcheck="false">
-        <div class="row">
-          <label class="chk"><input type="checkbox" id="st-subs" checked>subs</label>
-          <label class="chk"><input type="checkbox" id="st-http" checked>http</label>
-          <label class="chk"><input type="checkbox" id="st-urls" checked>urls</label>
-          <label class="chk"><input type="checkbox" id="st-nuclei">nuclei</label>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 12l6-6"/></svg>Recon pipeline</h3>
+        <label for="target">Target (domain or IP — must be in scope)</label>
+        <input type="text" id="target" placeholder="example.com" spellcheck="false" autocomplete="off">
+        <label>Stages</label>
+        <div class="row tight">
+          <label class="chip"><input type="checkbox" id="st-subs" checked><span>subs</span></label>
+          <label class="chip"><input type="checkbox" id="st-http" checked><span>http</span></label>
+          <label class="chip"><input type="checkbox" id="st-urls" checked><span>urls</span></label>
+          <label class="chip"><input type="checkbox" id="st-nuclei"><span>nuclei</span></label>
         </div>
-        <div class="row">
-          <label class="chk"><input type="checkbox" id="deep">deep (-all)</label>
-          <label class="chk"><input type="checkbox" id="dry-run">dry-run</label>
-          <label class="chk"><input type="checkbox" id="force">force (ignore scope)</label>
+        <label>Options</label>
+        <div class="row tight">
+          <label class="chip"><input type="checkbox" id="deep"><span>deep (-all)</span></label>
+          <label class="chip"><input type="checkbox" id="dry-run"><span>dry-run</span></label>
+          <label class="chip"><input type="checkbox" id="force"><span>force (ignore scope)</span></label>
+          <label class="chip"><input type="checkbox" id="hunt-offline"><span>offline AI</span></label>
+          <label class="chip"><input type="checkbox" id="hunt-noactions"><span>AI cannot run tools</span></label>
         </div>
-        <label>Scope file (optional — default ~/.bbkit/scope.txt)</label>
+        <label for="out-dir">Output dir (optional)</label>
+        <input type="text" id="out-dir" placeholder="auto: ./bbkit-runs/&lt;target&gt;-&lt;timestamp&gt;" spellcheck="false">
+        <label for="scope-file">Scope file (optional — default ~/.bbkit/scope.txt)</label>
         <input type="text" id="scope-file" placeholder="" spellcheck="false">
-        <label>Output dir (optional)</label>
-        <input type="text" id="out-dir" placeholder="auto: ./bbkit-runs/<target>-<timestamp>" spellcheck="false">
-        <div class="row" style="margin-top:10px">
+        <div class="row" style="margin-top:13px">
           <button class="btn" onclick="startRecon(false)">Run recon</button>
           <button class="btn primary" onclick="startRecon(true)">Run recon + AI (hunt)</button>
         </div>
-        <div class="row">
-          <label class="chk"><input type="checkbox" id="hunt-offline">offline AI (no LLM)</label>
-          <label class="chk"><input type="checkbox" id="hunt-noactions">AI cannot run tools</label>
-        </div>
       </div>
       <div class="card">
-        <h3>Feedback</h3>
-        <pre class="feedback" id="recon-feedback">Run a hunt to see the AI analyst feedback here.</pre>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>AI feedback</h3>
+        <pre class="feedback" id="recon-feedback">Run a hunt to see prioritized findings, verification steps and an AI-FEEDBACK.md report here.</pre>
       </div>
     </div>
   </section>
 
   <section id="tab-ai" class="tab">
-    <div class="grid">
+    <div class="grid two">
       <div class="card">
-        <h3>Local AI model</h3>
-        <div class="muted" id="server-info">no local server running — using env endpoint <span class="mono" id="env-endpoint"></span></div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l2.5 2.5"/></svg>Local AI engine &amp; Models</h3>
+        <div class="status-line"><span class="dot" id="server-dot"></span><span id="server-info">no local server running — using env endpoint <span class="mono" id="env-endpoint"></span></span></div>
         <div class="row">
-          <button class="btn" onclick="runJob('/api/models/runtime',{},'download llama.cpp runtime')">1. Download llama.cpp runtime</button>
-          <button class="btn primary" onclick="startServer()">2. Start local server</button>
-          <button class="btn danger" onclick="runJob('/api/models/stop',{},'stop local server')">Stop server</button>
+          <button class="btn sm" onclick="runJob('/api/models/runtime',{},'download llama.cpp runtime')">1. Download runtime</button>
+          <button class="btn primary sm" onclick="startServer()">2. Start server</button>
+          <button class="btn danger sm" onclick="runJob('/api/models/stop',{},'stop local server')">Stop server</button>
         </div>
         <div class="muted" id="runtime-info"></div>
+        <div class="hr"></div>
         <div id="models"></div>
       </div>
       <div class="card">
-        <h3>Analyze a run</h3>
-        <label>Run directory (contains meta.json)</label>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>Analyze a run</h3>
+        <label for="run-dir">Run directory (contains meta.json)</label>
         <input type="text" id="run-dir" placeholder="/path/to/bbkit-runs/example-..." spellcheck="false">
-        <div class="row">
-          <label class="chk"><input type="checkbox" id="ai-offline">offline analyzer (no LLM)</label>
-          <label class="chk"><input type="checkbox" id="ai-noactions">AI cannot run tools</label>
+        <div class="row tight">
+          <label class="chip"><input type="checkbox" id="ai-offline"><span>offline analyzer (no LLM)</span></label>
+          <label class="chip"><input type="checkbox" id="ai-noactions"><span>AI cannot run tools</span></label>
         </div>
         <div class="row">
-          <label>max tool actions</label>
-          <input type="number" id="ai-steps" value="6" min="0" max="20" style="width:80px">
-          <button class="btn primary" onclick="startAnalyze()">Analyze</button>
-          <button class="btn" onclick="showFeedback(document.getElementById('run-dir').value)">Show saved</button>
+          <div><label for="ai-steps">max tool actions</label><input type="number" id="ai-steps" value="6" min="0" max="20" style="width:90px"></div>
+          <button class="btn primary sm" onclick="startAnalyze()">Analyze</button>
+          <button class="btn sm" onclick="showFeedback(document.getElementById('run-dir').value)">Show saved</button>
         </div>
         <pre class="feedback" id="ai-feedback">No feedback yet.</pre>
       </div>
@@ -702,43 +766,55 @@ ul.clean{margin:6px 0 0;padding-left:18px;font-size:13px}
 
   <section id="tab-console" class="tab">
     <div class="card">
-      <h3>bb command console</h3>
-      <div class="muted">Examples: doctor · list --missing · install subfinder httpx · scope check api.example.com · recon example.com --dry-run · ai &lt;run-dir&gt; --offline · hunt example.com --offline</div>
-      <div class="row">
-        <input type="text" id="console-cmd" placeholder="bb doctor" spellcheck="false" style="flex:1;min-width:240px">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h4"/></svg>bb command console</h3>
+      <div class="tip">Examples: <span class="symbol">doctor · list --missing · install subfinder httpx · scope check api.example.com · recon example.com --dry-run · ai &lt;run-dir&gt; --offline · hunt example.com --offline</span></div>
+      <div class="row" style="margin-top:11px">
+        <input type="text" id="console-cmd" placeholder="bb doctor" spellcheck="false" style="flex:1;min-width:200px">
         <button class="btn primary" onclick="runConsole()">Run</button>
       </div>
       <div class="row">
-        <button class="btn" onclick="setCmd('doctor')">doctor</button>
-        <button class="btn" onclick="setCmd('list --missing')">list --missing</button>
-        <button class="btn" onclick="setCmd('install --all')">install --all</button>
-        <button class="btn" onclick="setCmd('env')">env</button>
+        <button class="btn sm" onclick="setCmd('doctor')">doctor</button>
+        <button class="btn sm" onclick="setCmd('list --missing')">list --missing</button>
+        <button class="btn sm" onclick="setCmd('install --all')">install --all</button>
+        <button class="btn sm" onclick="setCmd('env')">env</button>
       </div>
     </div>
   </section>
 </main>
+</div>
 
-<footer class="logbar">
+<footer class="logbar" id="logbar">
   <div class="loghead"><span id="job-title">ready</span><span id="job-status"></span></div>
   <pre id="log"></pre>
 </footer>
+
+<nav class="bottom" id="tabs" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button data-tab="dash" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Dashboard</span></button>
+    <button data-tab="recon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 12l6-6"/></svg><span>Recon</span></button>
+    <button data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg><span>AI</span></button>
+    <button data-tab="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h4"/></svg><span>Console</span></button>
+  </div>
+</nav>
 
 <script>
 let state = null, lastRun = "", jobActive = false, linesSeen = 0, pollTimer = null;
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const MODEL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 3.5h5v3h-5zM9.5 17.5h5v3h-5zM3.5 9.5h3v5h-3zM17.5 9.5h3v5h-3z"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg>';
 
 function logLine(t) {
   const el = $('#log');
   el.textContent += (el.textContent ? "\n" : "") + t;
   el.scrollTop = el.scrollHeight;
+  $('#logbar').classList.add('show');
 }
 function setStatus(text, cls) {
   $('#job-status').textContent = text || "";
   $('#job-status').className = cls || "";
 }
-function escapeHtml(s) { return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function escapeHtml(s) { return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 
 async function api(path, body) {
   const opt = body === undefined ? {method: "GET"} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
@@ -752,6 +828,7 @@ async function api(path, body) {
 function tab(name) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab)));
 
@@ -766,29 +843,39 @@ function render() {
   $('#ver').textContent = "v" + state.version;
   $('#pill-platform').textContent = state.platform;
   $('#pill-tools').textContent = "tools " + state.tools.installed + "/" + state.tools.total;
+  $('#stat-tools').textContent = state.tools.installed + "/" + state.tools.total;
+  $('#stat-scope').textContent = String((state.scope.entries || []).length);
   const aiPill = $('#pill-ai');
-  if (state.ai.server_running) { aiPill.textContent = "AI local ✓ " + state.ai.server.model; aiPill.className = "pill ok"; }
-  else { aiPill.textContent = "AI remote/local endpoint"; aiPill.className = "pill"; }
+  if (state.ai.server_running) {
+    $('#stat-ai').textContent = "local";
+    aiPill.textContent = "AI local · " + state.ai.server.model;
+    aiPill.className = "pill ok";
+  } else {
+    $('#stat-ai').textContent = "remote";
+    aiPill.textContent = "AI endpoint";
+    aiPill.className = "pill";
+  }
+  $('#pill-tools').className = "pill ok";
 
   $('#dash-env').innerHTML =
     "<div>platform</div><div>" + escapeHtml(state.platform) + "</div>" +
     "<div>home</div><div class=\"mono\">" + escapeHtml(state.home) + "</div>" +
-    "<div>tools</div><div>" + state.tools.installed + "/" + state.tools.total + "</div>" +
     "<div>missing</div><div>" + escapeHtml((state.tools.missing || []).join(", ") || "none") + "</div>" +
-    "<div>llama runtime</div><div>" + (state.ai.runtime_binary ? "installed" : "not downloaded") + "</div>" +
-    "<div>AI endpoint</div><div class=\"mono\">" + escapeHtml(state.ai.server_running ? state.ai.server.url : state.ai.env_base_url) + "</div>";
+    "<div>llama</div><div>" + (state.ai.runtime_binary ? "installed" : "not downloaded") + "</div>" +
+    "<div>endpoint</div><div class=\"mono\">" + escapeHtml(state.ai.server_running ? state.ai.server.url : state.ai.env_base_url) + "</div>";
 
-  $('#scope-path').textContent = state.scope.path;
-  $('#scope-info').textContent = state.scope.exists ? (state.scope.entries.length + " entries") : "no scope saved yet";
+  $('#scope-path').textContent = "scope file: " + state.scope.path;
+  $('#scope-info').textContent = state.scope.exists ? (state.scope.entries.length + " entries saved") : "no scope saved yet";
   if (document.activeElement !== $('#scope-text')) $('#scope-text').value = state.scope.entries.join("\n");
   $('#last-run').textContent = lastRun || "none";
   $('#btn-dash-ai').disabled = !lastRun;
 
   $('#env-endpoint').textContent = state.ai.env_base_url;
-  $('#runtime-info').textContent = state.ai.runtime_binary ? ("runtime: " + state.ai.runtime_binary) : "runtime: not downloaded yet (click step 1)";
+  $('#runtime-info').textContent = state.ai.runtime_binary ? ("runtime: " + state.ai.runtime_binary) : "runtime: not downloaded yet — run step 1";
   const srv = state.ai.server;
+  $('#server-dot').className = "dot " + (srv.running ? "on" : "off");
   $('#server-info').innerHTML = srv.running
-    ? ("local server running: <span class=\"mono\">" + escapeHtml(srv.url) + "</span> · model <span class=\"mono\">" + escapeHtml(srv.model) + "</span> · pid " + srv.pid)
+    ? ("local server · <span class=\"mono\">" + escapeHtml(srv.url) + "</span> · model <span class=\"mono\">" + escapeHtml(srv.model) + "</span>")
     : ("no local server running — using env endpoint <span class=\"mono\">" + escapeHtml(state.ai.env_base_url) + "</span>");
 
   const modelsEl = $('#models');
@@ -797,12 +884,14 @@ function render() {
     const row = document.createElement("div");
     row.className = "model";
     const left = document.createElement("div");
-    left.innerHTML = "<div class=\"name\">" + escapeHtml(m.name) + (m.recommended ? " <span class=\"tag ok\">recommended</span>" : "") + "</div>" +
-      "<div class=\"meta\">" + escapeHtml(m.id) + " · " + escapeHtml(m.quant) + " · " + escapeHtml(m.size_label) + " · RAM " + escapeHtml(m.ram) + "</div>";
+    left.className = "model-left";
+    left.innerHTML = "<div class=\"model-ico\">" + MODEL_SVG + "</div><div><div class=\"name\">" + escapeHtml(m.name) +
+      (m.recommended ? " <span class=\"tag ok\">RECOMMENDED</span>" : "") + "</div>" +
+      "<div class=\"meta\">" + escapeHtml(m.quant) + " · " + escapeHtml(m.size_label) + " · RAM " + escapeHtml(m.ram) + "</div></div>";
     const right = document.createElement("div");
     const btn = document.createElement("button");
-    btn.className = "btn";
-    btn.textContent = m.downloaded ? "downloaded ✓" : "Download";
+    btn.className = "btn sm" + (m.downloaded ? " ghost" : "");
+    btn.textContent = m.downloaded ? "Downloaded ✓" : "Download " + m.size_label;
     btn.disabled = m.downloaded || jobActive;
     btn.onclick = () => runJob("/api/models/download", {model_id: m.id}, "download " + m.id);
     right.appendChild(btn);
@@ -825,7 +914,6 @@ async function poll() {
       pollTimer = setTimeout(poll, 500);
     } else {
       jobActive = false;
-      jobActive = false;
       $('#job-title').textContent = j.title || "";
       setStatus(j.status, j.status);
       if (j.status === "failed") logLine("ERROR: " + j.error);
@@ -847,6 +935,8 @@ function onJobDone(result, job) {
   const title = (job && job.title) || "";
   if (title.startsWith("hunt") || title.startsWith("recon")) {
     $('#recon-feedback').textContent = result.text || "recon finished — no AI feedback in this run (use “Run recon + AI”).";
+    if (result.text) $('#dash-feedback').style.display = "block";
+    $('#dash-feedback').textContent = result.text || "";
   }
 }
 
@@ -890,7 +980,7 @@ function collectReconBody(hunt) {
 
 async function startRecon(hunt) {
   const body = collectReconBody(hunt);
-  if (!body.target) { logLine("enter a target first"); return; }
+  if (!body.target) { logLine("enter a target first"); tab("recon"); $('#target').focus(); return; }
   if (hunt) await runJob("/api/hunt", body, "hunt " + body.target);
   else await runJob("/api/recon", body, "recon " + body.target);
 }
@@ -900,6 +990,12 @@ async function startHunt() {
   $('#target').focus();
   if ($('#target').value.trim()) await startRecon(true);
   else logLine("enter a target in the Recon tab, then press “Run recon + AI”");
+}
+async function analyzeLast() {
+  if (!lastRun) { logLine("no last run yet — run recon first"); tab("recon"); return; }
+  tab("ai");
+  $('#run-dir').value = lastRun;
+  await startAnalyze();
 }
 
 async function startAnalyze() {
@@ -947,6 +1043,8 @@ async function showFeedback(runDir) {
 function showFeedbackText(text) {
   $('#ai-feedback').textContent = text;
   $('#recon-feedback').textContent = text;
+  $('#dash-feedback').textContent = text;
+  $('#dash-feedback').style.display = "block";
   tab("ai");
   $('#ai-feedback').scrollIntoView({block: "nearest"});
 }
@@ -956,8 +1054,9 @@ async function showSummary(runDir) {
     const res = await api("/api/feedback?dir=" + encodeURIComponent(runDir));
     if (res.error) { logLine("ERROR: " + res.error); return; }
     if (!res.summary) { logLine("no summary.md yet in " + runDir); return; }
-    $('#recon-feedback').textContent = res.summary;
-    tab("recon");
+    $('#dash-feedback').textContent = res.summary;
+    $('#dash-feedback').style.display = "block";
+    tab("dash");
   } catch (e) { logLine("ERROR: " + e.message); }
 }
 

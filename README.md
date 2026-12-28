@@ -22,7 +22,7 @@ Every release at **https://github.com/dedeboy/bugbounty-kit/releases** is built 
 | Asset | Platform | What it is |
 |---|---|---|
 | `bbkit.exe` + `bb.exe` + `bbkit-windows-portable.zip` | Windows x64 | GUI app (opens the web console) + CLI |
-| `bbkit-macos-arm64.tar.gz` | macOS (Apple Silicon) | `bbkit.app` + `bb` CLI (unsigned — right-click → Open) |
+| `bbkit-macos-x86_64.tar.gz` | macOS (Intel + Apple Silicon via Rosetta) | `bbkit.app` + `bb` CLI (unsigned — right-click → Open) |
 | `bbkit-linux-x86_64.tar.gz` | Linux x64 | `bbkit` GUI launcher + `bb` CLI |
 | `bbkit-android-arm64-debug.apk` | Android arm64 | standalone app: Kivy host → local web console; downloads tools + llama.cpp + model on first run |
 | `bbkit-portable-source.zip` | any | Python sources + scripts (iOS/iSH, installers) |

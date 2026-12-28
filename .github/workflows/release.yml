@@ -49,7 +49,7 @@ jobs:
 
   macos-app:
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,7 @@ jobs:
           python -m PyInstaller --noconfirm --clean --onefile --console --name bb --paths . app_entry.py
           mkdir -p dist-assets
           ls -la dist
-          (cd dist && tar -czf ../dist-assets/bbkit-macos-arm64.tar.gz *)
+          (cd dist && tar -czf ../dist-assets/bbkit-macos-x86_64.tar.gz *)
           cp README.md dist-assets/README.md
           ls -la dist-assets
       - uses: actions/upload-artifact@v4
@@ -170,7 +170,7 @@ jobs:
 
           Assets:
           - **bbkit.exe / bbkit-windows-portable.zip** (Windows GUI app + bb.exe CLI)
-          - **bbkit-macos-arm64.tar.gz** (macOS app + CLI, unsigned — right-click Open)
+          - **bbkit-macos-x86_64.tar.gz** (macOS app + CLI, unsigned — right-click Open)
           - **bbkit-linux-x86_64.tar.gz** (Linux GUI app + CLI)
           - **bbkit-android-arm64-debug.apk** (standalone Android app: web console, downloads tools + local llama.cpp runtime + Qwen2.5-Coder GGUF on first run)
           - **bbkit-portable-source.zip** (run anywhere with Python 3; includes iOS/iSH scripts)

@@ -1,0 +1,183 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+  windows-exe:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build bbkit.exe (GUI) and bb.exe (CLI)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name bbkit --paths . app_entry.py
+          python -m PyInstaller --noconfirm --clean --onefile --console --name bb --paths . app_entry.py
+          mkdir -p dist-assets
+          cp dist/bbkit.exe dist/bb.exe dist-assets/
+          cp README.md dist-assets/README.md
+          (cd dist-assets && zip -r ../bbkit-windows-portable.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bbkit-windows
+          path: |
+            dist-assets/bbkit.exe
+            dist-assets/bb.exe
+            bbkit-windows-portable.zip
+          if-no-files-found: error
+
+  macos-app:
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build macOS app + CLI
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name bbkit --paths . app_entry.py
+          python -m PyInstaller --noconfirm --clean --onefile --console --name bb --paths . app_entry.py
+          mkdir -p dist-assets
+          ls -la dist
+          (cd dist && tar -czf ../dist-assets/bbkit-macos-arm64.tar.gz *)
+          cp README.md dist-assets/README.md
+          ls -la dist-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bbkit-macos
+          path: dist-assets/*
+          if-no-files-found: error
+
+  linux-app:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Linux binaries
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --name bbkit --paths . app_entry.py
+          python -m PyInstaller --noconfirm --clean --onefile --console --name bb --paths . app_entry.py
+          mkdir -p dist-assets
+          cp dist/bbkit dist/bb dist-assets/
+          tar -czf dist-assets/bbkit-linux-x86_64.tar.gz -C dist-assets bbkit bb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bbkit-linux
+          path: dist-assets/*
+          if-no-files-found: error
+
+  portable-source:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build portable source zip
+        run: |
+          mkdir -p out
+          zip -r out/bbkit-portable-source.zip bbkit app_entry.py scripts android ios pyproject.toml README.md -x "*__pycache__*" "*.pyc" "android/bbkit/*" "android/bin/*" "android/.buildozer/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bbkit-portable
+          path: out/bbkit-portable-source.zip
+          if-no-files-found: error
+
+  apk:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage bbkit package into android app
+        run: |
+          rm -rf android/bbkit android/bin android/.buildozer
+          cp -r bbkit android/bbkit
+          find android/bbkit -name '__pycache__' -type d -prune -exec rm -rf {} + || true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-${{ runner.os }}-v1
+      - name: Build debug APK (kivy/buildozer docker image)
+        run: |
+          set -e
+          mkdir -p "$HOME/.buildozer"
+          DOCKER="docker run --rm -v $HOME/.buildozer:/home/user/.buildozer -v $PWD/android:/home/user/hostcwd kivy/buildozer:latest"
+          $DOCKER android debug || true
+          docker run --rm --entrypoint bash -v "$HOME/.buildozer:/home/user/.buildozer" kivy/buildozer:latest -lc '
+            SDK=/home/user/.buildozer/android/platform/android-sdk
+            M=$SDK/tools/bin/sdkmanager
+            yes | $M --sdk_root=$SDK --licenses || true
+            yes | $M --sdk_root=$SDK "build-tools;34.0.0" || true
+            yes | $M --sdk_root=$SDK "platforms;android-28" || true
+            ls $SDK/build-tools $SDK/platforms || true
+          '
+          $DOCKER android debug
+          mkdir -p apk-out
+          cp android/bin/*.apk apk-out/bbkit-android-arm64-debug.apk
+          ls -la apk-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bbkit-android
+          path: apk-out/bbkit-android-arm64-debug.apk
+          if-no-files-found: error
+
+  release:
+    needs: [test, windows-exe, macos-app, linux-app, portable-source, apk]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Attach assets to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mapfile -t FILES < <(find assets -type f | sort)
+          ls -la "${FILES[@]}" || true
+          NOTES="bbkit ${GITHUB_REF_NAME} — cross-platform bug bounty toolkit with a local AI analyst brain.
+
+          Assets:
+          - **bbkit.exe / bbkit-windows-portable.zip** (Windows GUI app + bb.exe CLI)
+          - **bbkit-macos-arm64.tar.gz** (macOS app + CLI, unsigned — right-click Open)
+          - **bbkit-linux-x86_64.tar.gz** (Linux GUI app + CLI)
+          - **bbkit-android-arm64-debug.apk** (standalone Android app: web console, downloads tools + local llama.cpp runtime + Qwen2.5-Coder GGUF on first run)
+          - **bbkit-portable-source.zip** (run anywhere with Python 3; includes iOS/iSH scripts)
+
+          Open the app and use the AI & Models tab to download the local model. Scope guard + authorized testing only."
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --clobber "${FILES[@]}"
+          else
+            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "bbkit ${GITHUB_REF_NAME}" --notes "${NOTES}" "${FILES[@]}"
+          fi
